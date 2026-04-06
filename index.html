@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>yoo.bro.bd | Meme Factory</title>
+  <meta name="description" content="Funny coming soon page for yoo.bro.bd, a meme making and sharing website.">
+  <style>
+    :root {
+      --bg: #fff7df;
+      --bg-2: #ffd9f2;
+      --ink: #18121f;
+      --paper: rgba(255, 255, 255, 0.72);
+      --line: rgba(24, 18, 31, 0.12);
+      --pink: #ff4fa3;
+      --yellow: #ffd447;
+      --blue: #3b82ff;
+      --mint: #73f5bf;
+      --orange: #ff8c42;
+      --shadow: 0 24px 70px rgba(60, 16, 47, 0.18);
+      --radius: 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 79, 163, 0.28), transparent 24%),
+        radial-gradient(circle at 85% 18%, rgba(59, 130, 255, 0.22), transparent 22%),
+        radial-gradient(circle at 50% 100%, rgba(255, 212, 71, 0.35), transparent 36%),
+        linear-gradient(135deg, var(--bg), var(--bg-2));
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(24, 18, 31, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 18, 31, 0.04) 1px, transparent 1px);
+      background-size: 38px 38px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .bg-pop {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      width: 34vw;
+      height: 34vw;
+      min-width: 260px;
+      min-height: 260px;
+      border-radius: 42% 58% 56% 44% / 44% 43% 57% 56%;
+      filter: blur(8px);
+      opacity: 0.7;
+      animation: drift 16s ease-in-out infinite;
+    }
+
+    .blob-a {
+      top: -8%;
+      left: -6%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), rgba(255, 79, 163, 0.6) 45%, rgba(255, 79, 163, 0.12) 74%, transparent 100%);
+    }
+
+    .blob-b {
+      right: -8%;
+      top: 6%;
+      background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.6), rgba(59, 130, 255, 0.58) 45%, rgba(59, 130, 255, 0.1) 74%, transparent 100%);
+      animation-duration: 20s;
+    }
+
+    .blob-c {
+      bottom: -14%;
+      left: 32%;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.54), rgba(255, 212, 71, 0.62) 45%, rgba(255, 212, 71, 0.1) 74%, transparent 100%);
+      animation-duration: 18s;
+    }
+
+    .stickers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sticker {
+      position: absolute;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(24, 18, 31, 0.12);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 30px rgba(30, 18, 31, 0.1);
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      animation: bob 5s ease-in-out infinite;
+    }
+
+    .sticker:nth-child(1) { top: 9%; left: 10%; transform: rotate(-10deg); background: #fff2a8; }
+    .sticker:nth-child(2) { top: 16%; right: 12%; transform: rotate(12deg); background: #cbf7ff; animation-delay: 0.8s; }
+    .sticker:nth-child(3) { bottom: 13%; left: 8%; transform: rotate(-8deg); background: #ffd4e8; animation-delay: 1.4s; }
+    .sticker:nth-child(4) { bottom: 10%; right: 10%; transform: rotate(8deg); background: #dfffd8; animation-delay: 2s; }
+
+    .shell {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .board {
+      position: relative;
+      width: min(1160px, 100%);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18)),
+        rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: pop-in 0.9s cubic-bezier(.19, 1, .22, 1);
+    }
+
+    .board::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255, 79, 163, 0.28), rgba(59, 130, 255, 0.18), rgba(255, 212, 71, 0.22));
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .ticker {
+      display: flex;
+      gap: 22px;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 14px 0;
+      background: rgba(24, 18, 31, 0.94);
+      color: #fff8df;
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 22px;
+      min-width: max-content;
+      padding-left: 22px;
+      animation: marquee 18s linear infinite;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+      gap: 26px;
+      padding: 34px;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(24, 18, 31, 0.08);
+      box-shadow: 0 8px 20px rgba(30, 18, 31, 0.08);
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 0;
+      max-width: 8ch;
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: clamp(3.3rem, 9vw, 7rem);
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+    }
+
+    .gradient {
+      background: linear-gradient(135deg, var(--pink), var(--orange) 38%, var(--blue) 74%, #0d49f3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      max-width: 52ch;
+      margin: 20px 0 0;
+      font-size: 1.08rem;
+      line-height: 1.72;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .pill {
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(24, 18, 31, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 24px rgba(24, 18, 31, 0.08);
+      font-weight: 700;
+      transform: rotate(var(--r, 0deg));
+    }
+
+    .pill:nth-child(1) { --r: -2deg; }
+    .pill:nth-child(2) { --r: 2deg; }
+    .pill:nth-child(3) { --r: -1deg; }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      padding: 20px;
+      border-radius: 24px;
+      border: 1px solid rgba(24, 18, 31, 0.08);
+      background: var(--paper);
+      box-shadow: 0 12px 30px rgba(24, 18, 31, 0.08);
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -30% auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 79, 163, 0.18), transparent 66%);
+      pointer-events: none;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card p {
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    .fake-post {
+      display: grid;
+      gap: 12px;
+    }
+
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #18121f;
+      color: #fff8df;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .meme-box {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      border-radius: 20px;
+      border: 2px dashed rgba(24, 18, 31, 0.16);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.18)),
+        linear-gradient(135deg, rgba(255, 79, 163, 0.14), rgba(59, 130, 255, 0.12), rgba(255, 212, 71, 0.16));
+      text-align: center;
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      transform: rotate(-1.4deg);
+    }
+
+    .meme-box span {
+      display: block;
+      max-width: 12ch;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(24, 18, 31, 0.08);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 1.2rem;
+    }
+
+    .stat span {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 0 34px 28px;
+      color: rgba(24, 18, 31, 0.64);
+      font-size: 0.88rem;
+    }
+
+    @keyframes pop-in {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      50% { transform: translate3d(22px, -26px, 0) rotate(12deg) scale(1.06); }
+    }
+
+    @keyframes bob {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -10px; }
+    }
+
+    @media (max-width: 980px) {
+      body {
+        overflow-y: auto;
+      }
+
+      .shell {
+        min-height: auto;
+        padding: 18px;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+
+      .footer {
+        padding: 0 24px 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .sticker {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pop" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+  </div>
+  <div class="stickers" aria-hidden="true">
+    <div class="sticker">top tier nonsense</div>
+    <div class="sticker">caption faster</div>
+    <div class="sticker">viral loading</div>
+    <div class="sticker">bro mode on</div>
+  </div>
+
+  <main class="shell">
+    <section class="board">
+      <div class="ticker">
+        <div class="ticker-track">
+          <span>yoo.bro.bd</span>
+          <span>make memes</span>
+          <span>share chaos</span>
+          <span>caption everything</span>
+          <span>reaction image economy</span>
+          <span>post first think later</span>
+          <span>yoo.bro.bd</span>
+          <span>make memes</span>
+          <span>share chaos</span>
+          <span>caption everything</span>
+          <span>reaction image economy</span>
+          <span>post first think later</span>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="hero">
+          <div class="eyebrow">Meme Making And Sharing</div>
+          <h1><span class="gradient">Your meme dealer</span> is almost open.</h1>
+          <p class="lead">
+            <strong>yoo.bro.bd</strong> is being built for quick captioning, dumb jokes,
+            cursed uploads, and the kind of posts your group chat should probably not survive.
+          </p>
+
+          <div class="cta-row">
+            <div class="pill">Upload image</div>
+            <div class="pill">Add caption</div>
+            <div class="pill">Send to the bros</div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <article class="card fake-post">
+            <div class="post-head">
+              <h2>Preview</h2>
+              <span class="tag">coming soon</span>
+            </div>
+            <div class="meme-box">
+              <span>when the site launches and the timeline gets dangerous</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>What lives here</h2>
+            <p>Template drops, fast captions, reaction image posting, and enough nonsense to keep a bored internet busy.</p>
+          </article>
+
+          <div class="stats">
+            <div class="stat">
+              <strong>0</strong>
+              <span>ads pretending to care</span>
+            </div>
+            <div class="stat">
+              <strong>99</strong>
+              <span>bad ideas per minute</span>
+            </div>
+            <div class="stat">
+              <strong>1</strong>
+              <span>mission: post funny</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>yoo.bro.bd</span>
+        <span>Coming soon. Keep your worst memes ready.</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const stickers = Array.from(document.querySelectorAll(".sticker"));
+    const blobs = Array.from(document.querySelectorAll(".blob"));
+    const state = {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.5,
+      tx: window.innerWidth * 0.5,
+      ty: window.innerHeight * 0.5
+    };
+
+    function moveScene() {
+      state.x += (state.tx - state.x) * 0.08;
+      state.y += (state.ty - state.y) * 0.08;
+
+      const rx = (state.x / window.innerWidth - 0.5);
+      const ry = (state.y / window.innerHeight - 0.5);
+
+      blobs.forEach((blob, index) => {
+        const depth = (index + 1) * 14;
+        const x = rx * depth;
+        const y = ry * depth;
+        blob.style.transform = "translate(" + x + "px," + y + "px)";
+      });
+
+      stickers.forEach((sticker, index) => {
+        const depth = (index + 1) * 8;
+        const x = rx * -depth;
+        const y = ry * -depth;
+        sticker.style.marginLeft = x + "px";
+        sticker.style.marginTop = y + "px";
+      });
+
+      requestAnimationFrame(moveScene);
+    }
+
+    window.addEventListener("pointermove", (event) => {
+      state.tx = event.clientX;
+      state.ty = event.clientY;
+    });
+
+    window.addEventListener("resize", () => {
+      state.tx = window.innerWidth * 0.5;
+      state.ty = window.innerHeight * 0.5;
+    });
+
+    requestAnimationFrame(moveScene);
+  </script>
+</body>
+</html>
